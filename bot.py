@@ -253,10 +253,13 @@ async def regions_command(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
 async def auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Обработчик команды /auto - настройка автоматических отчетов"""
+    if not update.effective_message:
+        return
+    
     user_id = update.effective_user.id
     
     if not context.args:
-        await update.message.reply_text(
+        await update.effective_message.reply_text(
             "⚙️ <b>Настройка автоматических отчетов</b>\n\n"
             "Использование: <code>/auto [минуты] [топ-N]</code>\n\n"
             "Примеры:\n"
@@ -275,21 +278,21 @@ async def auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         
         # Проверки
         if interval < 10:
-            await update.message.reply_text(
+            await update.effective_message.reply_text(
                 "❌ Минимальный интервал: 10 минут",
                 parse_mode=ParseMode.HTML
             )
             return
         
         if interval > 1440:
-            await update.message.reply_text(
+            await update.effective_message.reply_text(
                 "❌ Максимальный интервал: 1440 минут (24 часа)",
                 parse_mode=ParseMode.HTML
             )
             return
         
         if top_n < 1 or top_n > 50:
-            await update.message.reply_text(
+            await update.effective_message.reply_text(
                 "❌ Топ-N должен быть от 1 до 50",
                 parse_mode=ParseMode.HTML
             )
@@ -313,7 +316,7 @@ async def auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             name=job_name
         )
         
-        await update.message.reply_text(
+        await update.effective_message.reply_text(
             f"✅ <b>Автоотчеты настроены!</b>\n\n"
             f"⏰ Интервал: каждые {interval} минут\n"
             f"📊 Топ врачей: {top_n}\n\n"
@@ -323,7 +326,7 @@ async def auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         )
         
     except ValueError:
-        await update.message.reply_text(
+        await update.effective_message.reply_text(
             "❌ Неверный формат. Используйте: /auto [минуты] [топ-N]",
             parse_mode=ParseMode.HTML
         )
@@ -331,6 +334,9 @@ async def auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 
 async def stop_auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Обработчик команды /stop_auto - остановка автоотчетов"""
+    if not update.effective_message:
+        return
+    
     user_id = update.effective_user.id
     
     # Удаляем задачу
@@ -343,13 +349,13 @@ async def stop_auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         
         user_settings.disable_auto_report(user_id)
         
-        await update.message.reply_text(
+        await update.effective_message.reply_text(
             "🛑 <b>Автоотчеты остановлены</b>\n\n"
             "Вы можете снова включить их командой /auto",
             parse_mode=ParseMode.HTML
         )
     else:
-        await update.message.reply_text(
+        await update.effective_message.reply_text(
             "ℹ️ Автоотчеты не были настроены.\n\n"
             "Используйте /auto для настройки.",
             parse_mode=ParseMode.HTML
@@ -358,11 +364,14 @@ async def stop_auto_command(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
 async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Обработчик команды /status - показывает статус автоотчетов"""
+    if not update.effective_message:
+        return
+    
     user_id = update.effective_user.id
     settings = user_settings.get_user_settings(user_id)
     
     if not settings or not settings.get('enabled'):
-        await update.message.reply_text(
+        await update.effective_message.reply_text(
             "ℹ️ <b>Статус автоотчетов</b>\n\n"
             "Автоотчеты не настроены.\n\n"
             "Используйте /auto для настройки.",
@@ -385,7 +394,7 @@ async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         f"Для остановки используйте /stop_auto"
     )
     
-    await update.message.reply_text(status_text, parse_mode=ParseMode.HTML)
+    await update.effective_message.reply_text(status_text, parse_mode=ParseMode.HTML)
 
 
 async def send_scheduled_report(context: ContextTypes.DEFAULT_TYPE):
