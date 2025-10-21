@@ -1,0 +1,26 @@
+[Unit]
+Description=Doctor Rating Telegram Bot
+After=network.target
+
+[Service]
+Type=simple
+User=your_username
+WorkingDirectory=/home/your_username/doctor_obl
+Environment="PATH=/home/your_username/doctor_obl/venv/bin"
+ExecStart=/home/your_username/doctor_obl/venv/bin/python bot.py
+
+# Автоматический перезапуск при падении
+Restart=always
+RestartSec=10
+
+# Логирование
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=doctor-bot
+
+# Безопасность
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
